@@ -127,15 +127,17 @@ function render(){
  quizStart();
 }
 let qs=[],qi=0,sc=0;
-function quizStart(){qs=[...Q].sort(()=>Math.random()-.5).slice(0,10);qi=0;sc=0;showQ();}
+function quizStart(){Q.forEach(x=>delete x.ord);qs=[...Q].sort(()=>Math.random()-.5).slice(0,10);qi=0;sc=0;showQ();}
 function showQ(){
  const b=$('#quizBox'),t=T[L];
  if(qi>=qs.length){b.innerHTML='<p><b>'+t.score+': '+sc+' '+t.of+' '+qs.length+'</b></p><button class="p" id="rs">'+t.again+'</button>';$('#rs').onclick=quizStart;return;}
  const q=qs[qi];
- b.innerHTML='<p class="note">'+(qi+1)+' / '+qs.length+'</p><p><b>'+q.q[L]+'</b></p>'+(L!=='ko'?'<p class="note">'+q.q.ko+'</p>':'')+q.o[L].map((o,i)=>'<button class="o" data-i="'+i+'">'+o+(L!=='ko'?' <span class="note">('+q.o.ko[i]+')</span>':'')+'</button>').join('')+'<div id="ex"></div>';
+ if(!q.ord)q.ord=[0,1,2,3].sort(()=>Math.random()-.5);
+ const ord=q.ord, ci=ord.indexOf(q.a);
+ b.innerHTML='<p class="note">'+(qi+1)+' / '+qs.length+'</p><p><b>'+q.q[L]+'</b></p>'+(L!=='ko'?'<p class="note">'+q.q.ko+'</p>':'')+ord.map((oi,pos)=>'<button class="o" data-i="'+pos+'">'+q.o[L][oi]+(L!=='ko'?' <span class="note">('+q.o.ko[oi]+')</span>':'')+'</button>').join('')+'<div id="ex"></div>';
  b.querySelectorAll('button.o').forEach(btn=>btn.onclick=()=>{
   const i=+btn.dataset.i;b.querySelectorAll('button.o').forEach(x=>x.disabled=true);
-  b.querySelectorAll('button.o')[q.a].classList.add('ok');if(i!==q.a)btn.classList.add('no');else sc++;
+  b.querySelectorAll('button.o')[ci].classList.add('ok');if(i!==ci)btn.classList.add('no');else sc++;
   $('#ex').innerHTML='<p><b>'+t.explain+'</b> '+q.e[L]+'</p><button class="p" id="nx">'+t.next+'</button>';
   $('#nx').onclick=()=>{qi++;showQ();};
  });

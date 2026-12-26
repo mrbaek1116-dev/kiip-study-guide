@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://mrbaek1116-dev.github.io/kiip-study-guide/sitemap.xml
